@@ -141,9 +141,9 @@
     <p class="sub">One turn through the LangGraph workflow.</p>
     <div class="steps">
       <div class="step"><div><b>Load the conversation</b><span>The checkpointer loads earlier messages for this chat, so follow-ups like "and for bonds?" make sense.</span></div></div>
-      <div class="step"><div><b>Route</b><span>The orchestrator makes one structured LLM call: which agents (at most three) and which tickers. It never answers itself.</span></div></div>
+      <div class="step"><div><b>Route</b><span>The orchestrator makes one structured LLM call: which agents (at most three) and which tickers, even typed in lowercase like "mstr". It never answers itself.</span></div></div>
       <div class="step"><div><b>Run the specialists in parallel</b><span>Each agent gets the full state and returns the same shape: an answer plus its sources.</span></div></div>
-      <div class="step"><div><b>Synthesize</b><span>One answer passes straight through. Two or more are merged into one reply with one renumbered source list.</span></div></div>
+      <div class="step"><div><b>Synthesize</b><span>One answer passes straight through. Two or more are merged into one reply with one renumbered source list. The reply streams into the chat word by word as it is written.</span></div></div>
       <div class="step"><div><b>Save</b><span>The question and answer are added to the chat history in Postgres, ready for the next turn or a later visit.</span></div></div>
     </div>
   </div>
@@ -169,7 +169,7 @@ flowchart TD
     TAX -->|"search, tax + country"| PC
     MKT -->|"quotes, trends, indices"| YF["Yahoo Finance<br/>+ cache"]
     NEWS -->|"1. Tavily 2. Google News 3. Yahoo"| NW["News search<br/>+ 15-min cache"]
-    QA --> SYN["Synthesizer<br/>merge + renumber citations"]
+    QA --> SYN["Synthesizer<br/>merge + renumber citations<br/>streams the answer"]
     MKT --> SYN
     TAX --> SYN
     NEWS --> SYN
@@ -259,10 +259,10 @@ flowchart LR
   <div class="wrap">
     <h2>Quality</h2>
     <div class="grid">
-      <div class="card"><div class="icon">✅</div><h3>120 tests, 97% coverage</h3>
+      <div class="card"><div class="icon">✅</div><h3>126 tests, 97% coverage</h3>
         <p>Fake LLMs, a fake vector index and mocked market and news data keep tests offline and free; database tests run against real Postgres.</p></div>
       <div class="card"><div class="icon">🔍</div><h3>Traced in LangSmith</h3>
-        <p>Every question is one trace: routing, each agent, each search and LLM call, and the merge.</p></div>
+        <p>Every question is one trace: routing, each agent, each search and LLM call, and the merge. The news search shows which provider answered and whether the cache was used.</p></div>
       <div class="card"><div class="icon">🔐</div><h3>Secure by default</h3>
         <p>Hashed passwords, per-user data isolation, parameterized SQL, and secrets kept out of the code.</p></div>
     </div>
@@ -273,7 +273,7 @@ flowchart LR
   <div class="wrap">
     <h2>Roadmap</h2>
     <div class="grid">
-      <div class="card"><h3>Done</h3><p>Orchestrator and synthesizer · Finance Q&amp;A, Market, Tax and News agents · ~80-article knowledge base with smart sync · Streamlit chat with logins and saved chats · design doc</p></div>
+      <div class="card"><h3>Done</h3><p>Orchestrator and synthesizer · Finance Q&amp;A, Market, Tax and News agents · ~80-article knowledge base with smart sync · Streamlit chat with logins, saved chats and streaming answers · design doc</p></div>
       <div class="card"><h3>Next</h3><p>Portfolio and Goal Planning agents · multi-tab dashboards for portfolio and markets</p></div>
       <div class="card"><h3>Then</h3><p>Input and output guardrails · LangSmith evaluation set · MCP server · Docker deploy on AWS with RDS</p></div>
     </div>
