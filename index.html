@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finnie · an AI finance tutor for beginner investors</title>
+<meta name="description" content="Finnie is a multi-agent AI tutor built with LangGraph that explains investing, live market data and US and India tax rules to beginners, with cited sources.">
+<style>
+  :root {
+    --ink: #14213d; --muted: #5b6475; --bg: #fbfaf7; --card: #ffffff; --line: #e6e3dc;
+    --accent: #0f8a5f; --accent-soft: #e6f4ee; --warn-soft: #fff6e0;
+    --radius: 14px; --max: 1080px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+         color: var(--ink); background: var(--bg); }
+  a { color: var(--accent); }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+  nav { position: sticky; top: 0; z-index: 10; background: rgba(251,250,247,.92);
+        backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  nav .wrap { display: flex; align-items: center; gap: 24px; height: 60px; }
+  nav .brand { font-weight: 700; font-size: 19px; text-decoration: none; color: var(--ink); margin-right: auto; }
+  nav a.link { text-decoration: none; color: var(--muted); font-size: 15px; }
+  nav a.link:hover { color: var(--ink); }
+  header.hero { padding: 88px 0 64px; }
+  .eyebrow { display: inline-block; font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+             color: var(--accent); background: var(--accent-soft); padding: 4px 10px; border-radius: 999px; }
+  h1 { font-size: clamp(36px, 5vw, 56px); line-height: 1.1; margin: 18px 0 16px; letter-spacing: -.02em; }
+  .lede { font-size: 20px; color: var(--muted); max-width: 720px; margin: 0 0 28px; }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill { font-size: 14px; border: 1px solid var(--line); background: var(--card); padding: 5px 12px; border-radius: 999px; }
+  section { padding: 64px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 32px; letter-spacing: -.01em; margin: 0 0 10px; }
+  .sub { color: var(--muted); margin: 0 0 32px; max-width: 760px; }
+  .grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+  .card h3 { margin: 6px 0 6px; font-size: 19px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15.5px; }
+  .icon { font-size: 26px; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 6px; margin-top: 12px; }
+  .tag.built { background: var(--accent-soft); color: var(--accent); }
+  .tag.planned { background: var(--warn-soft); color: #9a6b00; }
+  .steps { counter-reset: step; display: grid; gap: 14px; }
+  .step { display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: start; }
+  .step::before { counter-increment: step; content: counter(step); width: 36px; height: 36px; border-radius: 50%;
+                  background: var(--ink); color: #fff; display: grid; place-items: center; font-weight: 700; }
+  .step b { display: block; }
+  .step span { color: var(--muted); font-size: 15.5px; }
+  .diagram { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px;
+             overflow-x: auto; margin: 0 0 24px; }
+  .diagram h3 { margin: 0 0 12px; font-size: 18px; }
+  .mermaid { display: flex; justify-content: center; }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line);
+          border-radius: var(--radius); overflow: hidden; font-size: 15.5px; }
+  th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: #f3f1ec; font-size: 14px; }
+  tr:last-child td { border-bottom: none; }
+  .two { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+  pre { background: #10172a; color: #e6edf7; padding: 16px 18px; border-radius: 10px; overflow-x: auto; font-size: 14px; margin: 0; }
+  .note { background: var(--accent-soft); border-radius: var(--radius); padding: 18px 22px; }
+  footer { padding: 40px 0 60px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); }
+  @media (max-width: 640px) { nav a.link { display: none; } header.hero { padding: 56px 0 40px; } }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top">💬 Finnie</a>
+    <a class="link" href="#features">Features</a>
+    <a class="link" href="#agents">Agents</a>
+    <a class="link" href="#architecture">Architecture</a>
+    <a class="link" href="#design">Design</a>
+    <a class="link" href="#roadmap">Roadmap</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <span class="eyebrow">Capstone · Applied Agentic AI for SWEs</span>
+    <h1>An AI finance tutor for<br>beginner investors</h1>
+    <p class="lede">Finnie is a multi-agent assistant that explains investing in plain language, adapts to what you
+      already know, reads live market data, teaches US and India tax rules, and shows the sources behind every answer.
+      It explains; it never tells you what to buy or sell.</p>
+    <div class="pills">
+      <span class="pill">LangGraph</span><span class="pill">LangChain</span><span class="pill">OpenAI</span>
+      <span class="pill">Pinecone</span><span class="pill">yFinance</span><span class="pill">Postgres</span>
+      <span class="pill">Streamlit</span><span class="pill">LangSmith</span><span class="pill">AWS</span>
+    </div>
+  </div>
+</header>
+
+<section id="features">
+  <div class="wrap">
+    <h2>What it does</h2>
+    <p class="sub">Beginners are put off by jargon, too many choices and fear of mistakes. Finnie meets them where they are.</p>
+    <div class="grid">
+      <div class="card"><div class="icon">🎓</div><h3>Adapts to you</h3>
+        <p>Beginner, intermediate or advanced: analogies and definitions, worked numbers, or precise detail. Terms you already know aren't repeated.</p></div>
+      <div class="card"><div class="icon">📚</div><h3>Cites its sources</h3>
+        <p>Answers are grounded in a knowledge base of about 80 articles from Wikipedia, Investor.gov, FINRA, IRS, SEBI and the Income Tax Department, cited as [1], [2].</p></div>
+      <div class="card"><div class="icon">📈</div><h3>Live market data</h3>
+        <p>Quotes, trends and index moves from Yahoo Finance, explained in context for your time horizon, with caching to stay fast.</p></div>
+      <div class="card"><div class="icon">🧾</div><h3>US and India tax</h3>
+        <p>IRAs, 401(k)s, capital gains and filing in the US; 80C, PPF vs ELSS, old vs new regime and ITR filing in India. Every number with its tax year.</p></div>
+      <div class="card"><div class="icon">💾</div><h3>Remembers you</h3>
+        <p>Log in, and your chats and profile are saved. Start a new chat or reopen an old one any time.</p></div>
+      <div class="card"><div class="icon">🛡️</div><h3>Education, not advice</h3>
+        <p>No buy, sell or hold calls, no price predictions, no made-up numbers. Personal tax questions are pointed to a CPA or CA.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="agents">
+  <div class="wrap">
+    <h2>Six specialist agents</h2>
+    <p class="sub">An orchestrator reads each question and sends it to the one to three specialists that fit, which run in parallel.</p>
+    <div class="grid">
+      <div class="card"><div class="icon">📘</div><h3>Finance Q&amp;A</h3>
+        <p>Concepts and jargon, from ETFs to compound interest. Retrieval from the knowledge base, one LLM call, citations.</p><span class="tag built">Built</span></div>
+      <div class="card"><div class="icon">📊</div><h3>Market Analysis</h3>
+        <p>A tool-calling agent: it decides which quotes, trends or index data it needs, then explains the numbers.</p><span class="tag built">Built</span></div>
+      <div class="card"><div class="icon">🧾</div><h3>Tax Education</h3>
+        <p>Retrieval filtered by the user's country (US or India), with strict rules: numbers only from sources, always with the tax year.</p><span class="tag built">Built</span></div>
+      <div class="card"><div class="icon">💼</div><h3>Portfolio Analysis</h3>
+        <p>Reviews holdings you share: allocation, diversification and concentration risk.</p><span class="tag planned">Planned</span></div>
+      <div class="card"><div class="icon">🎯</div><h3>Goal Planning</h3>
+        <p>Turns goals like a house deposit or retirement into numbers and timelines.</p><span class="tag planned">Planned</span></div>
+      <div class="card"><div class="icon">📰</div><h3>News Synthesizer</h3>
+        <p>Summarizes recent financial news and explains why it matters to a beginner.</p><span class="tag planned">Planned</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <h2>How a question is answered</h2>
+    <p class="sub">One turn through the LangGraph workflow.</p>
+    <div class="steps">
+      <div class="step"><div><b>Load the conversation</b><span>The checkpointer loads earlier messages for this chat, so follow-ups like "and for bonds?" make sense.</span></div></div>
+      <div class="step"><div><b>Route</b><span>The orchestrator makes one structured LLM call: which agents (at most three) and which tickers. It never answers itself.</span></div></div>
+      <div class="step"><div><b>Run the specialists in parallel</b><span>Each agent gets the full state and returns the same shape: an answer plus its sources.</span></div></div>
+      <div class="step"><div><b>Synthesize</b><span>One answer passes straight through. Two or more are merged into one reply with one renumbered source list.</span></div></div>
+      <div class="step"><div><b>Save</b><span>The question and answer are added to the chat history in Postgres, ready for the next turn or a later visit.</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="architecture">
+  <div class="wrap">
+    <h2>Architecture</h2>
+    <p class="sub">Same code locally and on AWS; only configuration changes.</p>
+
+    <div class="diagram"><h3>The agent workflow</h3>
+<pre class="mermaid">
+flowchart TD
+    UI["Streamlit app<br/>profile: level, risk, horizon, country"] -->|"ask(question, thread_id)"| S((START))
+    CP[("Checkpointer<br/>chat memory per thread")] -.-> S
+    S --> ORCH["Orchestrator<br/>LLM router, picks 1 to 3 agents"]
+    ORCH -->|parallel| QA["Finance Q&A"]
+    ORCH -->|parallel| MKT["Market"]
+    ORCH -->|parallel| TAX["Tax"]
+    ORCH -.->|planned| PLAN["Portfolio · Goals · News"]
+    QA -->|"search, category filter"| PC[("Pinecone<br/>knowledge base")]
+    TAX -->|"search, tax + country"| PC
+    MKT -->|"quotes, trends, indices"| YF["Yahoo Finance<br/>+ cache"]
+    QA --> SYN["Synthesizer<br/>merge + renumber citations"]
+    MKT --> SYN
+    TAX --> SYN
+    SYN --> E((END))
+    E --> UI
+</pre></div>
+
+    <div class="diagram"><h3>From login to answer</h3>
+<pre class="mermaid">
+sequenceDiagram
+    actor U as User
+    participant App as Streamlit app
+    participant DB as Postgres
+    participant G as LangGraph
+    U->>App: log in
+    App->>DB: check password hash, load profile and chats
+    U->>App: ask a question
+    App->>DB: create or update the chat
+    App->>G: ask(question, thread_id, profile)
+    G->>DB: load history, run agents, save the turn
+    G-->>App: answer + sources
+    App-->>U: answer, agent badges, sources
+</pre></div>
+
+    <div class="two">
+      <div class="diagram"><h3>Knowledge base pipeline</h3>
+<pre class="mermaid">
+flowchart LR
+    Y["sources.yaml<br/>what to get"] --> F["download + clean<br/>Wikipedia, gov sites"]
+    F --> W["markdown articles<br/>title, category, country"]
+    H["hand-written articles"] --> W
+    W --> I["smart sync<br/>only changed articles"]
+    I --> P[("Pinecone")]
+</pre></div>
+      <div class="diagram"><h3>Deployment on AWS</h3>
+<pre class="mermaid">
+flowchart LR
+    B((Browser)) --> A["App Runner / ECS<br/>Docker"]
+    SM["Secrets Manager"] -.-> A
+    A --> R[("RDS Postgres")]
+    A --> P[("Pinecone")]
+    A --> O["OpenAI"]
+    A --> Y["Yahoo Finance"]
+    A -.-> L["LangSmith"]
+</pre></div>
+    </div>
+  </div>
+</section>
+
+<section id="design">
+  <div class="wrap">
+    <h2>Design decisions</h2>
+    <p class="sub">The main choices and what they cost.</p>
+    <table>
+      <tr><th>Decision</th><th>Why</th><th>Trade-off</th></tr>
+      <tr><td>LangGraph with an LLM router and parallel fan-out</td><td>One place for routing logic; specialists run at the same time; explicit, testable state</td><td>One extra LLM call per question</td></tr>
+      <tr><td>Fixed retrieval pipelines for the Q&amp;A and Tax agents</td><td>One LLM call, predictable and easy to debug</td><td>Less flexible than letting the model decide</td></tr>
+      <tr><td>Tool-calling agent for market data</td><td>The model fetches exactly the numbers it needs</td><td>More calls, capped by a step limit</td></tr>
+      <tr><td>Pinecone with integrated embedding</td><td>No separate embedding service; same index locally and on AWS</td><td>Tied to Pinecone's hosted models</td></tr>
+      <tr><td>Fingerprint-based knowledge-base sync</td><td>Only changed articles are re-embedded; no local state file</td><td>One read pass per sync</td></tr>
+      <tr><td>Tax facts in the knowledge base, filtered by country</td><td>Every number is citable and dated; updates are text edits</td><td>No tax calculations yet</td></tr>
+      <tr><td>Own login (bcrypt) and chats in Postgres</td><td>Simple, fully testable, runs in Docker or on RDS</td><td>No password reset or MFA yet (Cognito later)</td></tr>
+    </table>
+
+    <div class="two" style="margin-top:24px">
+      <div class="card"><h3>Personalization in the prompt</h3>
+<pre>LEVEL_GUIDANCE = {
+  "beginner": "Use everyday words. Define every
+     financial term. Give one simple analogy.",
+  "intermediate": "Include a short worked
+     example with numbers.",
+  "advanced": "Be precise and concise; mention
+     nuances, trade-offs and caveats.",
+}</pre></div>
+      <div class="card"><h3>Country-aware retrieval</h3>
+<pre>filter = {
+  "category": {"$in": ["tax"]},
+  "country":  {"$in": [profile.country, "ALL"]},
+}
+# a US user never gets India's rules,
+# and vice versa</pre></div>
+    </div>
+  </div>
+</section>
+
+<section id="quality">
+  <div class="wrap">
+    <h2>Quality</h2>
+    <div class="grid">
+      <div class="card"><div class="icon">✅</div><h3>108 tests, 97% coverage</h3>
+        <p>Fake LLMs, a fake vector index and mocked market data keep tests offline and free; database tests run against real Postgres.</p></div>
+      <div class="card"><div class="icon">🔍</div><h3>Traced in LangSmith</h3>
+        <p>Every question is one trace: routing, each agent, each search and LLM call, and the merge.</p></div>
+      <div class="card"><div class="icon">🔐</div><h3>Secure by default</h3>
+        <p>Hashed passwords, per-user data isolation, parameterized SQL, and secrets kept out of the code.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="roadmap">
+  <div class="wrap">
+    <h2>Roadmap</h2>
+    <div class="grid">
+      <div class="card"><h3>Done</h3><p>Orchestrator and synthesizer · Finance Q&amp;A, Market and Tax agents · ~80-article knowledge base with smart sync · Streamlit chat with logins and saved chats · design doc</p></div>
+      <div class="card"><h3>Next</h3><p>Portfolio, Goal Planning and News agents · multi-tab dashboards for portfolio and markets</p></div>
+      <div class="card"><h3>Then</h3><p>Input and output guardrails · LangSmith evaluation set · MCP server · Docker deploy on AWS with RDS</p></div>
+    </div>
+    <p class="note" style="margin-top:24px">A live demo link will be added here once Finnie is deployed on AWS.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">Finnie is an educational project. Nothing here or in the app is financial, investment or tax advice.
+    · Built by prateek for <i>Applied Agentic AI for SWEs</i>.</div>
+</footer>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  mermaid.initialize({ startOnLoad: true, theme: "neutral", securityLevel: "strict",
+                       flowchart: { htmlLabels: true, curve: "basis" } });
+</script>
+</body>
+</html>
