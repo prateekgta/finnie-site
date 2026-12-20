@@ -130,7 +130,7 @@
       <div class="card"><div class="icon">🎯</div><h3>Goal Planning</h3>
         <p>Turns goals like a house deposit or retirement into numbers and timelines.</p><span class="tag planned">Planned</span></div>
       <div class="card"><div class="icon">📰</div><h3>News Synthesizer</h3>
-        <p>Summarizes recent financial news and explains why it matters to a beginner.</p><span class="tag planned">Planned</span></div>
+        <p>Searches the last week of news (Tavily, with free Google News and Yahoo fallbacks), then gives a dated, cited summary of what happened and why it matters to a beginner.</p><span class="tag built">Built</span></div>
     </div>
   </div>
 </section>
@@ -163,13 +163,16 @@ flowchart TD
     ORCH -->|parallel| QA["Finance Q&A"]
     ORCH -->|parallel| MKT["Market"]
     ORCH -->|parallel| TAX["Tax"]
-    ORCH -.->|planned| PLAN["Portfolio · Goals · News"]
+    ORCH -->|parallel| NEWS["News"]
+    ORCH -.->|planned| PLAN["Portfolio · Goals"]
     QA -->|"search, category filter"| PC[("Pinecone<br/>knowledge base")]
     TAX -->|"search, tax + country"| PC
     MKT -->|"quotes, trends, indices"| YF["Yahoo Finance<br/>+ cache"]
+    NEWS -->|"1. Tavily 2. Google News 3. Yahoo"| NW["News search<br/>+ 15-min cache"]
     QA --> SYN["Synthesizer<br/>merge + renumber citations"]
     MKT --> SYN
     TAX --> SYN
+    NEWS --> SYN
     SYN --> E((END))
     E --> UI
 </pre></div>
@@ -256,8 +259,8 @@ flowchart LR
   <div class="wrap">
     <h2>Quality</h2>
     <div class="grid">
-      <div class="card"><div class="icon">✅</div><h3>108 tests, 97% coverage</h3>
-        <p>Fake LLMs, a fake vector index and mocked market data keep tests offline and free; database tests run against real Postgres.</p></div>
+      <div class="card"><div class="icon">✅</div><h3>120 tests, 97% coverage</h3>
+        <p>Fake LLMs, a fake vector index and mocked market and news data keep tests offline and free; database tests run against real Postgres.</p></div>
       <div class="card"><div class="icon">🔍</div><h3>Traced in LangSmith</h3>
         <p>Every question is one trace: routing, each agent, each search and LLM call, and the merge.</p></div>
       <div class="card"><div class="icon">🔐</div><h3>Secure by default</h3>
@@ -270,8 +273,8 @@ flowchart LR
   <div class="wrap">
     <h2>Roadmap</h2>
     <div class="grid">
-      <div class="card"><h3>Done</h3><p>Orchestrator and synthesizer · Finance Q&amp;A, Market and Tax agents · ~80-article knowledge base with smart sync · Streamlit chat with logins and saved chats · design doc</p></div>
-      <div class="card"><h3>Next</h3><p>Portfolio, Goal Planning and News agents · multi-tab dashboards for portfolio and markets</p></div>
+      <div class="card"><h3>Done</h3><p>Orchestrator and synthesizer · Finance Q&amp;A, Market, Tax and News agents · ~80-article knowledge base with smart sync · Streamlit chat with logins and saved chats · design doc</p></div>
+      <div class="card"><h3>Next</h3><p>Portfolio and Goal Planning agents · multi-tab dashboards for portfolio and markets</p></div>
       <div class="card"><h3>Then</h3><p>Input and output guardrails · LangSmith evaluation set · MCP server · Docker deploy on AWS with RDS</p></div>
     </div>
     <p class="note" style="margin-top:24px">A live demo link will be added here once Finnie is deployed on AWS.</p>
