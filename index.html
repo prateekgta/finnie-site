@@ -129,7 +129,7 @@
       <div class="card"><div class="icon">💼</div><h3>Portfolio Analysis</h3>
         <p>Tell it what you own in chat ("I have 10 AAPL and 2 VOO") and it saves your holdings, then shows value, gain, weights, sector mix and how diversified you really are (index funds count as many companies). Asks "what if" without changing what's saved. US and Indian holdings in one currency. Python does the math; the LLM explains it.</p><span class="tag built">Built</span></div>
       <div class="card"><div class="icon">🎯</div><h3>Goal Planning</h3>
-        <p>Turns goals like a house deposit or retirement into numbers and timelines.</p><span class="tag planned">Planned</span></div>
+        <p>Tell it a goal ("$50,000 for a house in 5 years") and it shows the monthly saving needed in a cautious, a middle and a hopeful case, and whether your own plan gets there. If the amount or date is missing, it pauses and asks you, then carries on (human in the loop). Goals are saved; "what if" questions never are.</p><span class="tag built">Built</span></div>
       <div class="card"><div class="icon">📰</div><h3>News Synthesizer</h3>
         <p>Searches the last week of news (Tavily, with free Google News and Yahoo fallbacks), then gives a dated, cited summary of what happened and why it matters to a beginner.</p><span class="tag built">Built</span></div>
     </div>
@@ -144,6 +144,7 @@
       <div class="step"><div><b>Load the conversation</b><span>The checkpointer loads earlier messages for this chat, so follow-ups like "and for bonds?" make sense.</span></div></div>
       <div class="step"><div><b>Route</b><span>The orchestrator makes one structured LLM call: which agents (at most three) and which tickers, even typed in lowercase like "mstr". It never answers itself.</span></div></div>
       <div class="step"><div><b>Run the specialists in parallel</b><span>Each agent gets the full state and returns the same shape: an answer plus its sources.</span></div></div>
+      <div class="step"><div><b>Ask if something is missing</b><span>An agent can pause the run to ask a short question, like "by when?" for a goal. Your next message answers it and the run carries on where it stopped; other agents' work is kept, not redone.</span></div></div>
       <div class="step"><div><b>Synthesize</b><span>One answer passes straight through. Two or more are merged into one reply with one renumbered source list. The reply streams into the chat word by word as it is written.</span></div></div>
       <div class="step"><div><b>Save</b><span>The question and answer are added to the chat history in Postgres, ready for the next turn or a later visit.</span></div></div>
     </div>
@@ -166,7 +167,9 @@ flowchart TD
     ORCH -->|parallel| TAX["Tax"]
     ORCH -->|parallel| NEWS["News"]
     ORCH -->|parallel| PORT["Portfolio"]
-    ORCH -.->|planned| PLAN["Goals"]
+    ORCH -->|parallel| GOAL["Goals"]
+    GOAL -.->|"pause and ask if the<br/>amount or date is missing"| UI
+    GOAL -->|"Python math, then articles"| PC
     QA -->|"search, category filter"| PC[("Pinecone<br/>knowledge base")]
     TAX -->|"search, tax + country"| PC
     MKT -->|"quotes, trends, indices"| YF["Yahoo Finance<br/>+ cache"]
@@ -178,6 +181,7 @@ flowchart TD
     TAX --> SYN
     NEWS --> SYN
     PORT -->|"numbers table + explanation"| SYN
+    GOAL -->|"plan table + explanation"| SYN
     SYN --> E((END))
     E --> UI
 </pre></div>
@@ -265,10 +269,10 @@ flowchart LR
   <div class="wrap">
     <h2>Quality</h2>
     <div class="grid">
-      <div class="card"><div class="icon">✅</div><h3>170 tests, 98% coverage</h3>
+      <div class="card"><div class="icon">✅</div><h3>203 tests, 98% coverage</h3>
         <p>Fake LLMs, a fake vector index and mocked market and news data keep tests offline and free; database tests run against real Postgres.</p></div>
       <div class="card"><div class="icon">🔍</div><h3>Traced in LangSmith</h3>
-        <p>Every question is one trace: routing, each agent, each search and LLM call, and the merge. The news search shows which provider answered and whether the cache was used; the portfolio shows its prices and every computed number.</p></div>
+        <p>Every question is one trace: routing, each agent, each search and LLM call, and the merge. The news search shows which provider answered and whether the cache was used; the portfolio and goal agents show every computed number.</p></div>
       <div class="card"><div class="icon">🔐</div><h3>Secure by default</h3>
         <p>Hashed passwords, per-user data isolation, parameterized SQL, and secrets kept out of the code.</p></div>
     </div>
@@ -279,8 +283,8 @@ flowchart LR
   <div class="wrap">
     <h2>Roadmap</h2>
     <div class="grid">
-      <div class="card"><h3>Done</h3><p>Orchestrator and synthesizer · Finance Q&amp;A, Market, Tax, News and Portfolio agents · ~80-article knowledge base with smart sync · Streamlit chat with logins, saved chats and streaming answers · design doc</p></div>
-      <div class="card"><h3>Next</h3><p>Goal Planning agent · a Portfolio page with an editable holdings table, CSV upload and charts · market dashboard</p></div>
+      <div class="card"><h3>Done</h3><p>Orchestrator and synthesizer · all six agents (Finance Q&amp;A, Market, Tax, News, Portfolio, Goal Planning, with human-in-the-loop questions) · ~80-article knowledge base with smart sync · Streamlit chat with logins, saved chats and streaming answers · design doc</p></div>
+      <div class="card"><h3>Next</h3><p>A Portfolio page with an editable holdings table, CSV upload and charts · market dashboard</p></div>
       <div class="card"><h3>Then</h3><p>Input and output guardrails · LangSmith evaluation set · MCP server · Docker deploy on AWS with RDS</p></div>
     </div>
     <p class="note" style="margin-top:24px">A live demo link will be added here once Finnie is deployed on AWS.</p>
