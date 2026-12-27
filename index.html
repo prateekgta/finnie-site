@@ -269,7 +269,7 @@ flowchart LR
   <div class="wrap">
     <h2>Quality</h2>
     <div class="grid">
-      <div class="card"><div class="icon">✅</div><h3>204 tests, 98% coverage</h3>
+      <div class="card"><div class="icon">✅</div><h3>210 tests, 98% coverage</h3>
         <p>Fake LLMs, a fake vector index and mocked market and news data keep tests offline and free; database tests run against real Postgres.</p></div>
       <div class="card"><div class="icon">🔍</div><h3>Traced in LangSmith</h3>
         <p>Every question is one trace: routing, each agent, each search and LLM call, and the merge. The news search shows which provider answered and whether the cache was used; the portfolio and goal agents show every computed number.</p></div>
@@ -285,7 +285,7 @@ flowchart LR
     <div class="grid">
       <div class="card"><h3>Done</h3><p>Orchestrator and synthesizer · all six agents (Finance Q&amp;A, Market, Tax, News, Portfolio, Goal Planning, with human-in-the-loop questions) · ~80-article knowledge base with smart sync · Streamlit chat with logins, saved chats and streaming answers · design doc</p></div>
       <div class="card"><h3>Next</h3><p>A Portfolio page with an editable holdings table, CSV upload and charts · market dashboard</p></div>
-      <div class="card"><h3>Then</h3><p>Input and output guardrails · LangSmith evaluation set · MCP server · Docker deploy on AWS with RDS</p></div>
+      <div class="card"><h3>Then</h3><p>Input and output guardrails · LangSmith evaluation (the question set is ready: the same labelled questions the app shows as hints) · MCP server · Docker deploy on AWS with RDS</p></div>
     </div>
     <p class="note" style="margin-top:24px">A live demo link will be added here once Finnie is deployed on AWS.</p>
   </div>
