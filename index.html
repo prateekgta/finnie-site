@@ -127,7 +127,7 @@
       <div class="card"><div class="icon">🧾</div><h3>Tax Education</h3>
         <p>Retrieval filtered by the user's country (US or India), with strict rules: numbers only from sources, always with the tax year.</p><span class="tag built">Built</span></div>
       <div class="card"><div class="icon">💼</div><h3>Portfolio Analysis</h3>
-        <p>Reviews your holdings: value, gain, weights, sector mix and how diversified you really are (index funds count as many companies). US and Indian holdings in one currency. Python does the math; the LLM explains it.</p><span class="tag progress">In progress</span></div>
+        <p>Tell it what you own in chat ("I have 10 AAPL and 2 VOO") and it saves your holdings, then shows value, gain, weights, sector mix and how diversified you really are (index funds count as many companies). Asks "what if" without changing what's saved. US and Indian holdings in one currency. Python does the math; the LLM explains it.</p><span class="tag built">Built</span></div>
       <div class="card"><div class="icon">🎯</div><h3>Goal Planning</h3>
         <p>Turns goals like a house deposit or retirement into numbers and timelines.</p><span class="tag planned">Planned</span></div>
       <div class="card"><div class="icon">📰</div><h3>News Synthesizer</h3>
@@ -165,15 +165,19 @@ flowchart TD
     ORCH -->|parallel| MKT["Market"]
     ORCH -->|parallel| TAX["Tax"]
     ORCH -->|parallel| NEWS["News"]
-    ORCH -.->|planned| PLAN["Portfolio · Goals"]
+    ORCH -->|parallel| PORT["Portfolio"]
+    ORCH -.->|planned| PLAN["Goals"]
     QA -->|"search, category filter"| PC[("Pinecone<br/>knowledge base")]
     TAX -->|"search, tax + country"| PC
     MKT -->|"quotes, trends, indices"| YF["Yahoo Finance<br/>+ cache"]
     NEWS -->|"1. Tavily 2. Google News 3. Yahoo"| NW["News search<br/>+ 15-min cache"]
+    PORT -->|"prices, sectors, FX"| YF
+    PORT -->|"Python math, then articles"| PC
     QA --> SYN["Synthesizer<br/>merge + renumber citations<br/>streams the answer"]
     MKT --> SYN
     TAX --> SYN
     NEWS --> SYN
+    PORT -->|"numbers table + explanation"| SYN
     SYN --> E((END))
     E --> UI
 </pre></div>
@@ -186,12 +190,13 @@ sequenceDiagram
     participant DB as Postgres
     participant G as LangGraph
     U->>App: log in
-    App->>DB: check password hash, load profile and chats
+    App->>DB: check password hash, load profile, chats and holdings
     U->>App: ask a question
     App->>DB: create or update the chat
-    App->>G: ask(question, thread_id, profile)
+    App->>G: ask(question, thread_id, profile, holdings)
     G->>DB: load history, run agents, save the turn
-    G-->>App: answer + sources
+    G-->>App: answer + sources (+ changed holdings)
+    App->>DB: save holdings if they changed
     App-->>U: answer, agent badges, sources
 </pre></div>
 
@@ -260,7 +265,7 @@ flowchart LR
   <div class="wrap">
     <h2>Quality</h2>
     <div class="grid">
-      <div class="card"><div class="icon">✅</div><h3>141 tests, 97% coverage</h3>
+      <div class="card"><div class="icon">✅</div><h3>166 tests, 98% coverage</h3>
         <p>Fake LLMs, a fake vector index and mocked market and news data keep tests offline and free; database tests run against real Postgres.</p></div>
       <div class="card"><div class="icon">🔍</div><h3>Traced in LangSmith</h3>
         <p>Every question is one trace: routing, each agent, each search and LLM call, and the merge. The news search shows which provider answered and whether the cache was used.</p></div>
@@ -274,8 +279,8 @@ flowchart LR
   <div class="wrap">
     <h2>Roadmap</h2>
     <div class="grid">
-      <div class="card"><h3>Done</h3><p>Orchestrator and synthesizer · Finance Q&amp;A, Market, Tax and News agents · ~80-article knowledge base with smart sync · Streamlit chat with logins, saved chats and streaming answers · design doc</p></div>
-      <div class="card"><h3>Next</h3><p>Portfolio agent (math done; holdings table and agent next) · Goal Planning agent · multi-tab dashboards for portfolio and markets</p></div>
+      <div class="card"><h3>Done</h3><p>Orchestrator and synthesizer · Finance Q&amp;A, Market, Tax, News and Portfolio agents · ~80-article knowledge base with smart sync · Streamlit chat with logins, saved chats and streaming answers · design doc</p></div>
+      <div class="card"><h3>Next</h3><p>Goal Planning agent · a Portfolio page with an editable holdings table, CSV upload and charts · market dashboard</p></div>
       <div class="card"><h3>Then</h3><p>Input and output guardrails · LangSmith evaluation set · MCP server · Docker deploy on AWS with RDS</p></div>
     </div>
     <p class="note" style="margin-top:24px">A live demo link will be added here once Finnie is deployed on AWS.</p>
