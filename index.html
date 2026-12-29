@@ -73,6 +73,7 @@
     <a class="brand" href="#top">💬 Finnie</a>
     <a class="link" href="#features">Features</a>
     <a class="link" href="#agents">Agents</a>
+    <a class="link" href="#pages">Pages</a>
     <a class="link" href="#architecture">Architecture</a>
     <a class="link" href="#guardrails">Guardrails</a>
     <a class="link" href="#evals">Evals</a>
@@ -135,6 +136,39 @@
       <div class="card"><div class="icon">📰</div><h3>News Synthesizer</h3>
         <p>Searches the last week of news (Tavily, with free Google News and Yahoo fallbacks), then gives a dated, cited summary of what happened and why it matters to a beginner.</p><span class="tag built">Built</span></div>
     </div>
+  </div>
+</section>
+
+<section id="pages">
+  <div class="wrap">
+    <h2>Three pages: Chat, Portfolio, Market</h2>
+    <p class="sub">The chat is the multi-agent assistant. The Portfolio and Market pages are dashboards that call the
+      same Python functions as the agents directly, with no LangGraph and no LLM: exact numbers, instantly, for free.
+      When you want a number <em>explained</em>, you ask in the chat.</p>
+    <div class="two">
+      <div class="card"><div class="icon">💼</div><h3>Portfolio</h3>
+        <p>Your holdings from the database (the same ones the chat reads and writes), priced from Yahoo and run through
+          the portfolio agent's own math. Total value, gain or loss, and four charts: by holding (a stock over the 20%
+          limit is flagged), stocks vs funds, by sector (funds split by their own sector weights), and gain or loss per
+          holding. Edit the table and press Save: each row is validated like a chat message, and the chat sees the
+          change on its next question. No CSV upload needed.</p></div>
+      <div class="card"><div class="icon">📈</div><h3>Market</h3>
+        <p>Today's S&amp;P 500, Nasdaq, Dow, VIX, Nifty 50 and Sensex, with your own country's market first, and a price
+          chart for any ticker from 1 month to 5 years. Same cached data functions as the market agent, so switching
+          pages doesn't call Yahoo again.</p></div>
+    </div>
+    <div class="two" style="margin-top:24px">
+      <figure style="margin:0"><img src="images/portfolio.png" alt="Portfolio page: value, gain, charts by holding, stocks vs funds, sector and gain or loss" style="width:100%;border:1px solid var(--line);border-radius:var(--radius)">
+        <figcaption class="sub" style="font-size:14px">Portfolio page (made-up holdings and prices)</figcaption></figure>
+      <figure style="margin:0"><img src="images/market.png" alt="Market page: US and India index cards and a one-year price chart" style="width:100%;border:1px solid var(--line);border-radius:var(--radius)">
+        <figcaption class="sub" style="font-size:14px">Market page (made-up prices)</figcaption></figure>
+    </div>
+    <table style="margin-top:24px">
+      <tr><th>Decision</th><th>Why</th><th>Trade-off</th></tr>
+      <tr><td>Dashboards call Python directly, not the agent graph</td><td>Exact, instant and free; the same <code>analyze()</code> as the portfolio agent, so a page and a chat answer always agree</td><td>Explanations stay in the chat</td></tr>
+      <tr><td>Holdings edited in a table and saved to the database, no CSV upload</td><td>One source of truth shared with the chat; nothing to format</td><td>A long portfolio is typed once by hand</td></tr>
+      <tr><td>One app script with a top menu (<code>st.navigation</code>)</td><td>Login, profile and sidebar are shared; each page is a plain function that's easy to test with fake prices</td><td>The page tests need a small helper to open a page</td></tr>
+    </table>
   </div>
 </section>
 
@@ -399,7 +433,7 @@ flowchart LR
   <div class="wrap">
     <h2>Quality</h2>
     <div class="grid">
-      <div class="card"><div class="icon">✅</div><h3>294 tests, 96% coverage</h3>
+      <div class="card"><div class="icon">✅</div><h3>308 tests, 96% coverage</h3>
         <p>Fake LLMs, a fake vector index and mocked market, news and moderation services keep tests offline and free; every guardrail verdict has its own test; database tests run against real Postgres.</p></div>
       <div class="card"><div class="icon">🔍</div><h3>Traced in LangSmith</h3>
         <p>Every question is one trace: routing, each agent, each search and LLM call, and the merge. The news search shows which provider answered and whether the cache was used; the portfolio and goal agents show every computed number.</p></div>
@@ -413,8 +447,8 @@ flowchart LR
   <div class="wrap">
     <h2>Roadmap</h2>
     <div class="grid">
-      <div class="card"><h3>Done</h3><p>Orchestrator and synthesizer · all six agents (Finance Q&amp;A, Market, Tax, News, Portfolio, Goal Planning, with human-in-the-loop questions) · ~80-article knowledge base with smart sync · Streamlit chat with logins, saved chats and streaming answers · input and output guardrails with private-data masking · evaluations in LangSmith and DeepEval · design doc</p></div>
-      <div class="card"><h3>Next</h3><p>Publish the first evaluation results · a Portfolio page with an editable holdings table, CSV upload and charts · market dashboard</p></div>
+      <div class="card"><h3>Done</h3><p>Orchestrator and synthesizer · all six agents (Finance Q&amp;A, Market, Tax, News, Portfolio, Goal Planning, with human-in-the-loop questions) · ~80-article knowledge base with smart sync · Streamlit chat with logins, saved chats and streaming answers · input and output guardrails with private-data masking · evaluations in LangSmith and DeepEval · Portfolio and Market pages with charts · design doc</p></div>
+      <div class="card"><h3>Next</h3><p>Publish the first evaluation results</p></div>
       <div class="card"><h3>Then</h3><p>MCP server · Docker deploy on AWS with RDS</p></div>
     </div>
     <p class="note" style="margin-top:24px">A live demo link will be added here once Finnie is deployed on AWS.</p>
